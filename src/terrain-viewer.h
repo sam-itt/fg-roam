@@ -11,6 +11,7 @@
 #include <cglm/cglm.h>
 
 #include "basic-shader.h"
+#include "cglm/types.h"
 #include "mesh.h"
 #include "plane.h"
 #include "skybox.h"
@@ -55,4 +56,6 @@ TerrainViewer *terrain_viewer_free(TerrainViewer *self);
 
 void terrain_viewer_update_plane(TerrainViewer *self, double lat, double lon, double alt, double roll, double pitch, double heading);
 void terrain_viewer_frame(TerrainViewer *self);
+
+bool terrain_viewer_get_debug_horizon(TerrainViewer *self, int width, int height, vec2 first, vec2 second);
 #endif /* TERRAIN_VIEWER_H */

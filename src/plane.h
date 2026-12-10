@@ -73,4 +73,7 @@ void plane_update(Plane *self, GpsFeed *feed);
 void plane_update_position(Plane *self, double lat, double lon, double alt, time_t dt);
 void plane_update_timed(Plane *self, GpsFileFeed *feed, double dt);
 void plane_update_position2(Plane *self, time_t dt);
+
+
+void plane_compute_horizon(Plane *self, vec3d left, vec3d right);
 #endif

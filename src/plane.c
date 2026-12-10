@@ -271,3 +271,53 @@ void DumpPlane(Plane *p)
 
 
 }
+
+/**
+ * @brief Computes the current horizon line
+ *
+ * @param self The plane object
+ * @param left a vec3d where to store the left point of the horizon line
+ * @param right a vec3d where to store the right point of the horizon License
+ */
+void plane_compute_horizon(Plane *self, vec3d left, vec3d right)
+{
+    double lat = self->geopos.latitude  * M_PI / 180.0;
+    double lon = self->geopos.longitude * M_PI / 180.0;
+    double hdg = self->heading          * M_PI / 180.0;
+
+    double slat = sin(lat), clat = cos(lat);
+    double slon = sin(lon), clon = cos(lon);
+    double shdg = sin(hdg), chdg = cos(hdg);
+
+    vec3d north = {
+        -slat * clon,
+        -slat * slon,
+         clat
+    };
+
+    vec3d east = {
+        -slon,
+         clon,
+         0.0
+    };
+
+    vec3d forward, rightward;
+
+    for (int i = 0; i < 3; i++) {
+        forward[i]   = chdg * north[i] + shdg * east[i];
+        rightward[i] = chdg * east[i]  - shdg * north[i];
+    }
+
+    /* 2 km ahead, extending 3 km to either side */
+    const double distance = 2000.0;
+    const double half_width = 3000.0;
+
+    double camera[3] = { self->X, self->Y, self->Z };
+
+    for (int i = 0; i < 3; i++) {
+        double center = camera[i] + distance * forward[i];
+
+        left[i]  = center - half_width * rightward[i];
+        right[i] = center + half_width * rightward[i];
+    }
+}

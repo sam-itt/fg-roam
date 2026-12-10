@@ -32,6 +32,8 @@
 #include "debug-cube.h"
 #endif
 
+static bool terrain_viewer_project_point(TerrainViewer *self, int width, int height, vec3d point, vec2 projected);
+
 TerrainViewer *terrain_viewer_new(float aspect, float obliqueness)
 {
     TerrainViewer *rv;
@@ -178,3 +180,37 @@ void terrain_viewer_frame(TerrainViewer *self)
     skybox_render(self->skybox);
 }
 
+bool terrain_viewer_get_debug_horizon(TerrainViewer *self, int width, int height, vec2 first, vec2 second)
+{
+    vec3d left, right;
+
+    plane_compute_horizon(self->plane, left, right);
+
+    return terrain_viewer_project_point(self, width, height, left, first)
+           && terrain_viewer_project_point(self, width, height, right, second);
+}
+
+
+static bool terrain_viewer_project_point(TerrainViewer *self, int width, int height, vec3d point, vec2 projected)
+{
+    // ECEF position -> homogeneous coordinates
+    vec4d world = {
+        point[0], point[1], point[2], 1.0
+    };
+
+    vec4d clip;
+    glm_mat4d_mulvd(self->projection_view, world, clip);
+
+    /* Reject points behind the camera */
+    if (clip[3] <= 0.0)
+        return false;
+
+    double ndc_x = clip[0] / clip[3];
+    double ndc_y = clip[1] / clip[3];
+
+    /* NDC -> SDL_gpu screen coordinates */
+    projected[0] = (float)((ndc_x * 0.5 + 0.5) * width);
+    projected[1] = (float)((0.5 - ndc_y * 0.5) * height);
+
+    return true;
+}
