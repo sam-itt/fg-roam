@@ -200,7 +200,7 @@ int main(int argc, char **argv)
     }
 
     TerrainViewer *viewer;
-    viewer = terrain_viewer_new(-0.25);
+    viewer = terrain_viewer_new(800.0f/600.0f, -0.25f);
 
 #if 0
     FlightgearConnector *fglink;
